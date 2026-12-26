@@ -1,12 +1,9 @@
 # spotify-tools
 
-Scripts against the real Spotify Web API (via `spotipy`), because the `claude.ai Spotify` MCP
-connector only exposes an AI-curated/generative view of playlists — no `added_at`, no reliable
-ordering, no write access.
+@AGENTS.md
 
-See [README.md](README.md) for setup and usage. This repository is public. Before a commit, obey the "Public repository"
-rules in [AGENTS.md](AGENTS.md#public-repository). This file is repo-specific conventions and
-gotchas for Claude Code sessions working in this repo.
+Read the [setup and usage guide](README.md) for the three scripts.
+Keep API implementation notes here and public repository rules in `AGENTS.md`.
 
 ## Layout
 - `spotify_common.py` — shared auth, playlist lookup, track fetching, reference-file parsing,

@@ -1,17 +1,22 @@
 # spotify-tools
 
-Small scripts against the real Spotify Web API (via [spotipy](https://spotipy.readthedocs.io/)),
-for things the `claude.ai Spotify` connector can't do: real `added_at` ordering, and writing to
-playlists (reordering, adding tracks).
+Use the Spotify Web API through [Spotipy](https://spotipy.readthedocs.io/) to export recent tracks,
+reorder a playlist or create one from a track list. Both playlist editors preview changes by default.
 
 ## Setup
 
-1. `.venv` already created (Python 3.12). Install deps: `.venv/bin/pip install -r requirements.txt`.
-2. Create a free app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard),
+1. From the repository root, create a Python 3.12 environment and install the dependencies.
+
+   ```sh
+   python3.12 -m venv .venv
+   .venv/bin/python -m pip install -r requirements.txt
+   ```
+
+2. Register an app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard),
    add redirect URI `http://127.0.0.1:8888/callback` (must be a loopback IP, not `localhost`).
 3. Copy `.env.example` to `.env`, fill in the client ID/secret. Never commit `.env` or
    `.spotify-cache`.
-4. First run of any script opens a browser to authorize. The token is cached in `.spotify-cache`
+4. The first API request opens a browser for authorisation. The token is cached in `.spotify-cache`
    next to the scripts, scoped to whatever that script requested — if a later script needs a
    broader scope (e.g. write access), it re-prompts automatically.
 
@@ -20,14 +25,13 @@ playlists (reordering, adding tracks).
 ### `tunes.py` — export recently-added tracks
 
 ```
-.venv/bin/python tunes.py <playlist-name> [--count 30] [--out-dir "/Volumes/Extreme SSD"]
+.venv/bin/python tunes.py <playlist-name> [--count 30] [--out-dir DIRECTORY]
                           [--reference FILE] [--match-threshold 0.78]
 ```
 
-Writes `<playlist-slug>-tracks.md` to the given directory (default: Extreme SSD), overwritten each
-run, listing the N most recently added tracks by real `added_at` timestamp — something the
-Spotify app's UI doesn't surface directly for arbitrary playlists. Invoked via `/tunes
-<playlist-name>` as a Claude Code skill. Read-only.
+Use `--out-dir` to select an existing directory. The default requires a specific external drive.
+The script replaces `<playlist-slug>-tracks.md` with the most recent tracks by `added_at` timestamp.
+It does not change the playlist.
 
 **`--reference FILE`** additionally cross-references those N tracks against a Rekordbox text export
 (same format as `reorder_by_reference.py` uses) and writes `<playlist-slug>-missing.md` — the
@@ -44,7 +48,7 @@ tracks that aren't in Rekordbox yet, i.e. what still needs pulling for the set.
   are worth an eyeball.
 
 ```
-.venv/bin/python tunes.py "S26" --reference "/Volumes/Extreme SSD/S26.txt"
+.venv/bin/python tunes.py "Friday picks" --out-dir . --reference ./reference.txt
 ```
 
 ### `reorder_by_reference.py` — reorder a playlist to match an external track list
@@ -83,10 +87,10 @@ anything that's in the playlist but not in the reference list.
 Example workflow:
 ```
 # 1. See what would happen
-.venv/bin/python reorder_by_reference.py "S26" ~/Desktop/S26.txt --add-missing --show-order
+.venv/bin/python reorder_by_reference.py "Friday picks" ./reference.txt --add-missing --show-order
 
 # 2. Do it
-.venv/bin/python reorder_by_reference.py "S26" ~/Desktop/S26.txt --add-missing --apply
+.venv/bin/python reorder_by_reference.py "Friday picks" ./reference.txt --add-missing --apply
 ```
 
 ### `create_playlist.py`: new playlist from a track list
@@ -106,8 +110,8 @@ default) holding the confident matches, in list order.
   `--apply` to create it.
 
 ```
-.venv/bin/python create_playlist.py "Friday picks" ~/Desktop/picks.txt
-.venv/bin/python create_playlist.py "Friday picks" ~/Desktop/picks.txt --apply
+.venv/bin/python create_playlist.py "Friday picks" ./picks.txt
+.venv/bin/python create_playlist.py "Friday picks" ./picks.txt --apply
 ```
 
 Tests (offline): `.venv/bin/python -m unittest -v`
@@ -116,7 +120,7 @@ Tests (offline): `.venv/bin/python -m unittest -v`
 
 Shared by the scripts above: OAuth client setup, playlist lookup by name, track fetching, catalog search, and the
 fuzzy matching used to reconcile external track lists against Spotify's metadata. Not a
-standalone tool — import from it if you're writing a third script here.
+standalone tool. Import these helpers when you add another script.
 
 ## Gotchas
 
